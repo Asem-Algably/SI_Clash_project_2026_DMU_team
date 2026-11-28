@@ -1,6 +1,8 @@
 // ============================================================================
 // File Name   : tb_top_wrapper.sv
 // Module Name : tb_top_wrapper
+// Author      : Asem Algabaly
+// Co-author   : Hadeer Ghoneim
 // Project     : SI-CLASH Real-Time Digital Synchronizer
 // Description : Top-Level SystemVerilog Verification Testbench for top_wrapper.
 //               Verifies:
