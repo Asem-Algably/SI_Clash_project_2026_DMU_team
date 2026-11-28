@@ -1,4 +1,11 @@
-`timescale 1ns / 1ps
+// ============================================================================
+// File Name   : costas_pkg.sv
+// Module Name : costas_pkg
+// Author      : Arwa Kantoush
+// Author      : Hadeer Ghoneim
+// Description : Verificati for Costas Loop carrier recovery subsystem.
+// ============================================================================
+
 import costas_pkg::*;
 
 module tb_costas_top;
