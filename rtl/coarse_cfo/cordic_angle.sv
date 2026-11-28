@@ -4,7 +4,8 @@
 // Date:           8-11-2026
 // Description:    Iterative CORDIC atan2(y, x); output is a fraction of a turn.
 // Project Name:   Real-Time All-Digital Carrier & Timing Synchronization Unit
-// Organization:   Electronics Research Institute (ERI) - SI_CLASH Challenge
+// Organization:   Electronics Research Institute (ERI) - SI_CLASH Challenge.
+// Reviewed by :   Asem Algabaly
 ////////////////////////////////////////////////////////////////////////////////
 
 module cordic_angle #(
