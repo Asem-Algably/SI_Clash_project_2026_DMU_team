@@ -1,5 +1,6 @@
 # Verification Plan — Derotator (`derotator`)
 
+
 **Project:** Real-Time All-Digital Carrier & Timing Synchronization Unit (ERI – SI_CLASH)
 **DUT:** `derotator` = `freq_word` → `NCO_accumulator` → `lut_rom` + `quadrant_rotator` + `input_pipeline` → `complex_multiplier`
 **Environment:** UVM, folder `derotator_uvm/` · **Vectors:** `tb_derot_vec.hex` · **Coverage report supplied:** `coverage_rpt_derotator.txt`
