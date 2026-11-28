@@ -1,3 +1,10 @@
+////////////////////////////////////////////////////////////////////////////////
+// Author:         Hadeer Ghoneim ( Created the UVM env and added basic TB, assertions, coverage groups for 60 to 80 % coverage)
+// Author:         Asem Algabaly (added constrained randomization and created Golden model TB to reach 100% coverage)
+// Project Name:   Real-Time All-Digital Carrier & Timing Synchronization Unit
+// Organization:   Electronics Research Institute (ERI) - SI_CLASH Challenge
+////////////////////////////////////////////////////////////////////////////////
+
 interface coarse_cfo_core_inter (input bit clk);
     logic                rst_ni;
     logic                start_i;
