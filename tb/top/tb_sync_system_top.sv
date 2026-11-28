@@ -1,4 +1,11 @@
-`timescale 1ns / 1ps
+////////////////////////////////////////////////////////////////////////////////
+// Author:         Hadeer Ghoneim
+// Design:         system_top verification
+// Date:           18-11-2026
+// Project Name:   Real-Time All-Digital Carrier & Timing Synchronization Unit
+// Organization:   Electronics Research Institute (ERI) - SI_CLASH Challenge
+// Reviewed by :   Asem Algabaly
+////////////////////////////////////////////////////////////////////////////////
 
 module tb_sync_system_top;
 
