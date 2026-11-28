@@ -1,10 +1,10 @@
 ////////////////////////////////////////////////////////////////////////////////
-// Author:         Hadeer Ghoneim (Updated with Hardware Valid & Watchdog Scheme)
+// Author:         Hadeer Ghoneim 
 // Design:         Burst_ctrl
 // Date:           14-11-2026
 // Project Name:   Real-Time All-Digital Carrier & Timing Synchronization Unit
 // Organization:   Electronics Research Institute (ERI) - SI_CLASH Challenge.
-// Reviewed by :   Asem Algabaly
+// Reviewed by :   Asem Algabaly (Updated with Hardware Valid & Watchdog Scheme)
 ////////////////////////////////////////////////////////////////////////////////
 
 // Burst acquisition & Watchdog FSM:
