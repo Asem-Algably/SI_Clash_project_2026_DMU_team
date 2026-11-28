@@ -1,5 +1,6 @@
 # Coarse CFO Estimator
 
+
 ## 1. Overview
 This repository contains the RTL design and verification of the **Coarse Carrier Frequency Offset (CFO) Estimator**. The module estimates the CFO from the preamble symbols to initialize the Costas loop, ensuring it starts close to the correct frequency.
 
