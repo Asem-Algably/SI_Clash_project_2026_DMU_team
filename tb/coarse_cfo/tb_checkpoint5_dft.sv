@@ -3,6 +3,9 @@
 // Design: A testbench of checkpoint5 module.
 // Date: 10-11-2026
 // Description: DFT MUX & AXI Interface Verification with File I/O output.
+// Project Name:   Real-Time All-Digital Carrier & Timing Synchronization Unit
+// Organization:   Electronics Research Institute (ERI) - SI_CLASH Challenge.
+// Reviewed by :   Asem Algabaly
 ////////////////////////////////////////////////////////////////////////////////
 
 module tb_checkpoint5_dft;
