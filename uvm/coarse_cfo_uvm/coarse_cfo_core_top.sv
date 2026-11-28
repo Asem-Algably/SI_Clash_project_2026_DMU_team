@@ -1,4 +1,9 @@
-`timescale 1ns/1ps
+////////////////////////////////////////////////////////////////////////////////
+// Author:         Hadeer Ghoneim ( Created the UVM env and added basic TB, assertions, GM, coverage groups for 60 to 80 % coverage)
+// Author:         Asem Algabaly ( created and added constrained randomization and Golden model Test to reach 100% coverage)
+// Project Name:   Real-Time All-Digital Carrier & Timing Synchronization Unit
+// Organization:   Electronics Research Institute (ERI) - SI_CLASH Challenge
+////////////////////////////////////////////////////////////////////////////////
 
 import coarse_cfo_core_test_pkg::*;
 import uvm_pkg::*;
