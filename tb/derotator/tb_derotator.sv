@@ -1,4 +1,10 @@
-`timescale 1ns / 1ps
+// ============================================================================
+// File Name   : tb_derotator.sv
+// Module Name : tb_derotator
+// Auther      : Hadeer Ghoneim
+// Author      : Arwa Kantoush
+// Description : Verification for Derotator 
+// ============================================================================
 
 module tb_derotator;
 
