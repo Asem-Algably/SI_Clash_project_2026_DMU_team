@@ -1,5 +1,12 @@
-`timescale 1ns / 1ps
-
+////////////////////////////////////////////////////////////////////////////////
+// Author: Hadeer Ghoneim
+// Author: Asem Algabaly
+// Design: A testbench of top module.
+// Date: 10-11-2026
+// Description: check with matlab output and mathematical check with generated signals.
+// Project Name:   Real-Time All-Digital Carrier & Timing Synchronization Unit.
+// Organization:   Electronics Research Institute (ERI) - SI_CLASH Challenge.
+////////////////////////////////////////////////////////////////////////////////
 module tb_coarse_cfo_core;
 
   localparam int MAX_VECS = 20000;
