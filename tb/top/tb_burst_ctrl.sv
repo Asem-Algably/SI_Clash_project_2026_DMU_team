@@ -4,6 +4,7 @@
 // Date:           14-11-2026
 // Project Name:   Real-Time All-Digital Carrier & Timing Synchronization Unit
 // Organization:   Electronics Research Institute (ERI) - SI_CLASH Challenge
+// Reviewed by :   Asem Algabaly (Updated with golden model tb)
 ////////////////////////////////////////////////////////////////////////////////
 
 // Testbench for burst_ctrl: verifies the acquisition FSM transitions
