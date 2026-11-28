@@ -4,7 +4,8 @@
 // Date:           6-11-2026
 // Description:    Delay line and accumulator for Coarse CFO estimator.
 // Project Name:   Real-Time All-Digital Carrier & Timing Synchronization Unit
-// Organization:   Electronics Research Institute (ERI) - SI_CLASH Challenge
+// Organization:   Electronics Research Institute (ERI) - SI_CLASH Challenge.
+// Reviewed by :   Asem Algabaly
 ////////////////////////////////////////////////////////////////////////////////
 
 module accumulator #(
