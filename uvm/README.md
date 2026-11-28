@@ -1,5 +1,6 @@
 # Verification Plan — Top Wrapper (`sync_system_top`)
 
+
 **Project:** Real-Time All-Digital Carrier & Timing Synchronization Unit (ERI – SI_CLASH)
 **DUT:** `sync_system_top` = STR → Coarse CFO → Derotator → Costas loop, plus `burst_ctrl`, `err_align`, `dft_mux`
 **Environment:** UVM, folder `sync_system_top_uvm/`
