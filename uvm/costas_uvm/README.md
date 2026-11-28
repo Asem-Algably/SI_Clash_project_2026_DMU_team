@@ -1,5 +1,6 @@
 # Verification Plan — Costas Loop (`costas_top`)
 
+
 **Project:** Real-Time All-Digital Carrier & Timing Synchronization Unit (ERI – SI_CLASH)
 **DUT:** `costas_top` = slicer → phase_error → pi_filter, plus two lock_detectors and quad_check
 **Environment:** UVM, folder `costas_uvm/` · **Vectors:** `tb_costas_vec.hex` · **Coverage report supplied:** `coverage_rpt_costas_top.txt`
