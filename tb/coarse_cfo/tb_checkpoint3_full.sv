@@ -3,6 +3,9 @@
 // Design: A testbench of checkpoint3 module.
 // Date: 10-11-2026
 // Description: Coarse CFO Sweep Verification with File I/O output.
+// Project Name:   Real-Time All-Digital Carrier & Timing Synchronization Unit
+// Organization:   Electronics Research Institute (ERI) - SI_CLASH Challenge.
+// Reviewed by :   Asem Algabaly
 ////////////////////////////////////////////////////////////////////////////////
 
 module tb_checkpoint3_full;
