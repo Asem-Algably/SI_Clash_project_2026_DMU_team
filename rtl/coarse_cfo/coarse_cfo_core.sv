@@ -6,6 +6,7 @@
 //                 Computes R = sum(r[n] * conj(r[n-4])), then angle(R) >> 2.
 // Project Name:   Real-Time All-Digital Carrier & Timing Synchronization Unit
 // Organization:   Electronics Research Institute (ERI) - SI_CLASH Challenge
+// Reviewed by :   Asem Algabaly
 ////////////////////////////////////////////////////////////////////////////////
 
 module coarse_cfo_core #(
