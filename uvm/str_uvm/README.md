@@ -1,5 +1,6 @@
 # Verification Plan — Symbol Timing Recovery (`str_top`)
 
+
 **Status legend:** `[DONE]` implemented · `[PART]` partial · `[PLAN]` planned
 **Environment:** `str_top_uvm/` · **Vectors:** `tb_str_vec.hex` · **Coverage report supplied:** `coverage_rpt_str_top.txt`
 
