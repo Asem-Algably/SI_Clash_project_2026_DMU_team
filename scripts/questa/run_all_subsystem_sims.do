@@ -47,13 +47,13 @@ echo "  COMPILING TESTBENCHES & OPTIMIZING DESIGN UNITS"
 echo "======================================================================"
 
 vlog +acc -sv \
-  tb/str/tb_str_top.sv \
-  tb/coarse_cfo/tb_coarse_cfo_core.sv \
-  tb/derotator/derotator_pkg.sv \
-  tb/derotator/tb_derotator.sv \
-  tb/costas/costas_pkg.sv \
-  tb/costas/tb_costas_top.sv \
-  tb/top/tb_sync_system_top.sv
+  tb/vectorized/str/tb_str_top.sv \
+  tb/vectorized/coarse_cfo/tb_coarse_cfo_core.sv \
+  tb/vectorized/derotator/derotator_pkg.sv \
+  tb/vectorized/derotator/tb_derotator.sv \
+  tb/vectorized/costas/costas_pkg.sv \
+  tb/vectorized/costas/tb_costas_top.sv \
+  tb/vectorized/top/tb_sync_system_top.sv
 
 echo "======================================================================"
 echo "  PRE-OPTIMIZING DESIGN UNITS"

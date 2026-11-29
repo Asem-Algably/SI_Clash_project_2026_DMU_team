@@ -46,7 +46,7 @@ vlog +acc -sv rtl/top/wrapper_fsm.sv
 vlog +acc -sv rtl/top/top_wrapper.sv
 
 # 3. Compile Top Testbench
-vlog +acc -sv tb/top/tb_top_wrapper.sv
+vlog +acc -sv tb/blind/top/tb_top_wrapper.sv
 
 echo "=========================================="
 echo "Starting Top Wrapper Simulation..."

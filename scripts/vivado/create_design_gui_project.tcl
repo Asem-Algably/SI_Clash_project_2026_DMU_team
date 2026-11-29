@@ -67,7 +67,7 @@ add_files -fileset constrs_1 [list \
 
 # 6. Add Design-Only Simulation Testbench (.sv) and vector file for xsim
 add_files -fileset sim_1 [list \
-    "$PROJ_ROOT/tb/top/tb_sync_system_top.sv" \
+    "$PROJ_ROOT/tb/vectorized/top/tb_sync_system_top.sv" \
 ]
 
 set sim_vec_dir "$PROJ_DIR/$PROJ_NAME.sim/sim_1/behav/xsim/tb/vectors"

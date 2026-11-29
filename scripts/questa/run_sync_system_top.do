@@ -38,7 +38,7 @@ vlog +acc -sv \
   rtl/top/burst_ctrl.sv \
   rtl/top/dft_mux.sv \
   rtl/top/sync_system_top.sv \
-  tb/top/tb_sync_system_top.sv
+  tb/vectorized/top/tb_sync_system_top.sv
 
 echo "=========================================="
 echo "Running tb_sync_system_top (full integration)"

@@ -99,16 +99,21 @@ rx_sync_project/
 │   ├── str_uvm/                           # STR UVM suite (8 cases), SVA & coverage reports
 │   └── vectors/                           # Golden reference & stimulus .hex vectors
 │
-├── tb/                                    # 🔍 Standalone, Directed & BIST SystemVerilog Testbenches
+├── tb/                                    # 🔍 Blind Sanity, Vectorized & BIST SystemVerilog Testbenches
+│   ├── blind/                             # Standalone sanity & directed benches (no golden model)
+│   │   ├── coarse_cfo/                    # tb_coarse_cfo_core, tb_checkpoint3_full & tb_checkpoint5_dft
+│   │   ├── costas/                        # tb_costas_top blind acquisition & quadrant bench
+│   │   ├── derotator/                     # tb_derotator blind rotation & DFT force bench
+│   │   ├── str/                           # tb_str_top + Farrow, TED, Modulo-1 & PI block sanity benches
+│   │   └── top/                           # tb_sync_system_top, tb_burst_ctrl, tb_dft_mux & tb_top_wrapper
+│   ├── vectorized/                        # Golden-model MATLAB .hex regression testbenches
+│   │   ├── coarse_cfo/                    # Bit-exact Coarse CFO vectorized bench
+│   │   ├── costas/                        # Bit-exact Costas loop vectorized bench & package
+│   │   ├── derotator/                     # Bit-exact Derotator vectorized bench & package
+│   │   ├── str/                           # Bit-exact STR vectorized bench
+│   │   └── top/                           # Bit-exact Top system vectorized bench & reference dumps
 │   ├── bist/                              # Hardware BIST & fault-injection testbench (tb_fpga_bist_top.sv)
-│   ├── top/                               # Burst controller, DFT mux & top-level benches
-│   ├── str/                               # STR unit testbench
-│   ├── coarse_cfo/                        # Coarse CFO unit & DFT directed benches
-│   ├── derotator/                         # Derotator unit testbench
-│   ├── costas/                            # Costas loop unit testbench
-│   ├── common/                            # Shared TB utilities
-│   ├── gen/                               # Parameter elaboration check bench
-│   └── vectors/                           # Top & module .hex test vectors
+│   └── vectors/                           # Top & module golden .hex test vectors (shared with uvm/ & Vivado)
 │
 ├── Asic/                                  # 🏭 Synopsys 45 nm ASIC Physical Design Flow (GDSII ~52 MB)
 │   ├── README_ASIC.md                     # Detailed ASIC implementation, timing & area breakdown report
