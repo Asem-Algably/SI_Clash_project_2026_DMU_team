@@ -156,7 +156,7 @@ rx_sync_project/
 
 <div align="center">
   <img src="docs/figures/system_signal_chain_architecture.png" alt="Receiver Signal Chain Architecture" width="100%" />
-  <p><i>Figure 1: Full-System Signal Chain Micro-Architecture (Gardner TED STR &rarr; Coarse CFO Estimator &rarr; Costas Loop & Derotator)</i></p>
+  <p><i>Figure 1: Full-System Signal Chain Micro-Architecture (Gardner TED STR &rarr; Coarse CFO Estimator &rarr; Phase Derotator &amp; Costas Loop)</i></p>
 </div>
 
 ```mermaid
@@ -195,34 +195,34 @@ flowchart LR
         CFO_ACC --> CORDIC
     end
 
-    subgraph COSTAS_BLOCK ["3. Carrier Recovery (Costas Loop & Derotator)"]
-        subgraph DEROT_INNER ["Phase Derotator"]
-            NCO["NCO Accumulator<br/>+ Quarter-Wave LUT"]:::derot
-            DEROT_MULT["Complex<br/>Multiplier"]:::derot
-            FREQ_WORD["Frequency<br/>Word Reg"]:::derot
+    subgraph DEROT_BLOCK ["3. Phase Derotator"]
+        NCO["NCO Accumulator<br/>+ Quarter-Wave LUT"]:::derot
+        DEROT_MULT["Complex<br/>Multiplier"]:::derot
+        FREQ_WORD["Frequency<br/>Word Reg"]:::derot
 
-            FREQ_WORD --> NCO
-            NCO --> DEROT_MULT
-        end
+        FREQ_WORD --> NCO
+        NCO --> DEROT_MULT
+    end
 
+    subgraph COSTAS_BLOCK ["4. Costas Loop"]
         SLICER["Decision Slicer<br/>QPSK / 16-QAM"]:::costas
         PHASE_ERR["Error Estimator<br/>F(decision, vector)"]:::costas
-        PI_COSTAS["Costas Active<br/>PI Filter"]:::costas
+        PI_COSTAS["Costas Active<br/>PI Loop"]:::costas
         SYM_AVG["Symbol Average<br/>Quadrant Resolver"]:::costas
 
-        DEROT_MULT --> SLICER
-        DEROT_MULT --> PHASE_ERR
         SLICER --> PHASE_ERR
         SLICER --> SYM_AVG
-        SYM_AVG -->|initial phase error| NCO
         PHASE_ERR --> PI_COSTAS
-        PI_COSTAS -->|fine frequency adj| FREQ_WORD
     end
 
     IN --> D_LINE
     FARROW -->|Strobed 1 SpS| CFO_DELAY
     FARROW -->|Strobed 1 SpS| DEROT_MULT
     CORDIC -->|Coarse Frequency Word| FREQ_WORD
+    DEROT_MULT --> SLICER
+    DEROT_MULT --> PHASE_ERR
+    PI_COSTAS -->|fine frequency adj| FREQ_WORD
+    SYM_AVG -->|initial phase error| NCO
 
     OUT["<b>Recovered Payload Symbols</b><br/>out_sym_i/q (16-bit, Bit-Exact)"]:::out
     DEROT_MULT --> OUT
@@ -230,7 +230,8 @@ flowchart LR
 
 1. **Symbol Timing Recovery (STR):** Ingests raw 4 SpS samples. A 7-tap delay line feeds a pipelined parabolic Farrow interpolator. Gardner TED extracts timing error driving a PI loop. The retimed modulo-1 controller dynamically updates fractional delay $\mu \in [0, 1.0)$ and generates optimal symbol sampling strobes.
 2. **Coarse CFO Estimator:** Operates on the interpolated 1 SpS symbol stream during the preamble. A lag-4 conjugate multiplier accumulates 32 symbols of autocorrelation vectors and passes the sum to a 16-stage CORDIC angle solver to produce the symbol-rate coarse frequency word directly (no `>> 2` scaling required).
-3. **Costas Loop & Phase Derotator:** Derotates baseband symbols using a 32-bit NCO, quarter-wave symmetric LUT, quadrant rotator, and complex multiplier. An error-aligned decision-directed detector tracks residual phase error, filtered via an active PI loop and fed back as fine frequency corrections.
+3. **Phase Derotator:** Derotates baseband symbols using a frequency word register, 32-bit NCO accumulator, quarter-wave symmetric LUT, quadrant rotator, and pipelined complex multiplier.
+4. **Costas Loop:** Closes feedback around the derotator output. A decision-directed QPSK/16-QAM slicer and phase error estimator drive an active PI loop (updating the derotator frequency word) and a symbol-average quadrant resolver (sending the initial phase error to the NCO).
 
 ---
 

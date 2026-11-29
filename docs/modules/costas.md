@@ -6,7 +6,7 @@ Source of truth: the golden model (`rx_blocks/costas/`, `rx_blocks/run_synchroni
 
 A decision-directed loop that removes the residual frequency offset and the carrier phase after the coarse word is loaded. It reads the
 derotated symbols and sends frequency corrections to the **derotator**, which holds the frequency word register, the NCO and the
-rotation. The derotator is a separate module (`derotator.md`), although the figure draws it inside the loop. This module also resolves
+rotation. The derotator is a separate module (`derotator.md`), closing the feedback loop from the Costas loop back to the derotator's frequency word register and NCO. This module also resolves
 the 90 degree ambiguity, using two 5-bit sign counters.
 
 ```mermaid
