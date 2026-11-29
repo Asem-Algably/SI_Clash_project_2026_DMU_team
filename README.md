@@ -17,7 +17,7 @@
 
 ---
 
-### [📹 Live FPGA Video Demo](https://drive.google.com/file/d/1-VSb3okrkvrnm6JxDLrNsg9hf773Kjs-/view?usp=sharing) • [📁 Bitstream Delivery](reports/fpga_implementation/fpga_bist_top.bit) • [⚡ SAIF Power Report](reports/power_characterization/power_dynamic_leakage_saif.rpt) • [🏭 ASIC Tapeout Netlist](Asic/PNR/output/sync_system_top_icc.v) • [🧪 UVM Coverage](uvm/sync_system_top_uvm/coverage_rpt_sync_system_top.txt)
+### [📹 Live FPGA Video Demo](https://drive.google.com/file/d/1-VSb3okrkvrnm6JxDLrNsg9hf773Kjs-/view?usp=sharing) • [📁 Bitstream Delivery](reports/fpga_implementation/fpga_bist_top.bit) • [⚡ Design-Only SAIF Power](reports/fpga_design_only/power_dynamic_leakage_saif.rpt) • [⚡ Full-Chip SAIF Power](reports/power_characterization/power_dynamic_leakage_saif.rpt) • [🏭 ASIC Tapeout Netlist](Asic/PNR/output/sync_system_top_icc.v) • [🧪 UVM Coverage](uvm/sync_system_top_uvm/coverage_rpt_sync_system_top.txt)
 
 </div>
 
@@ -50,14 +50,14 @@ This repository delivers a production-ready, silicon-proven **Real-Time All-Digi
 
 | Metric / Parameter | Competition Target | Achieved (This Implementation) | Sign-Off Deliverable |
 | :--- | :---: | :---: | :--- |
-| **Clock Frequency** | $125.00\ \text{MHz}$ | $\mathbf{200.00\ \text{MHz}}$ | Post-route timing closure ($WNS = +0.12\ \text{ns}$, 0 violations) |
+| **Clock Frequency** | $125.00\ \text{MHz}$ | $\mathbf{200.00\ \text{MHz}}$ | Post-route closure: Design-only $WNS = +1.069\ \text{ns}$ / BIST $+1.198\ \text{ns}$ (0 violations) |
 | **Clock Period** | $8.00\ \text{ns}$ | $\mathbf{5.00\ \text{ns}}$ | Validated across FPGA & ASIC |
-| **Demodulation Accuracy** | Bit-Exact | 100% | **Zero LSB Error** vs. MATLAB golden model |
-| **Power Characterization** | Vector-Driven | $\mathbf{0.777\ \text{W}\ (0.185\ \text{W}\ \text{Dynamic})}$ | **IEEE 1801 SAIF / VCD Annotated** |
+| **Demodulation Accuracy** | Bit-Exact | 100% | **Zero LSB Error** vs. MATLAB golden model (`1,199/1,199` payload symbols) |
+| **Power Characterization** | Vector-Driven | $\mathbf{0.672\ \text{W}\ (0.080\ \text{W}\ \text{Dyn})}$ | **Design-only IEEE 1801 SAIF** (`0.805 W` full-chip w/ BIST) |
 | **FPGA Target** | Evaluation Board | **AMD Zynq UltraScale+ ZCU106** | Hardware bitstream verified ([`fpga_bist_top.bit`](reports/fpga_implementation/fpga_bist_top.bit)) |
 | **ASIC Target** | Standard Cells | **Nangate 45 nm FreePDK45** | Tapeout GDSII, SPEF, post-route netlist ([`Asic/`](Asic/)) |
-| **ASIC Cell Area** | Minimal Footprint | $\mathbf{50,401\ \mu\text{m}^2}\ (\approx 0.05\ \text{mm}^2)$ | Synopsys ICC post-route summary (28,617 cells) |
-| **Verification** | Comprehensive | **Industrial UVM 1.2 + SVA** | 100% statement & branch coverage ([`uvm/`](uvm/)) |
+| **ASIC Cell Area** | Minimal Footprint | $\mathbf{50,401\ \mu\text{m}^2}\ (\approx 0.05\ \text{mm}^2)$ | Synopsys ICC post-route summary (28,617 cells, $+1.00\ \text{ns}$ slack) |
+| **Verification** | Comprehensive | **UVM + SVA** | `100.00%` Covergroup & Waived RTL coverage across 5 suites (`69` UVM cases) |
 
 ---
 
@@ -65,44 +65,89 @@ This repository delivers a production-ready, silicon-proven **Real-Time All-Digi
 
 ```text
 rx_sync_project/
-├── README.md                      # 🌟 Executive competition presentation & scorecard
-├── FINAL_PROJECT_REPORT.md        # 📋 Comprehensive technical checkpoint report
+├── README.md                              # 🌟 Executive competition overview & scorecard
+├── modelsim.ini                           # Simulator library configuration
 │
-├── rtl/                           # ⚡ 200 MHz SystemVerilog RTL Core
-│   ├── str/                       # Gardner TED, retimed modulo-1 controller, Farrow interpolator
-│   ├── coarse_cfo/                # Correlation accumulator & CORDIC frequency estimator
-│   ├── derotator/                 # Quarter-wave symmetric NCO & complex multiplier
-│   ├── costas/                    # Decision-directed Costas loop, loop filter, slicer
-│   ├── top/                       # sync_system_top & autonomous burst controller
-│   └── bist/                      # Autonomous BIST wrapper & PMOD 7-segment display engine
+├── rtl/                                   # ⚡ 200 MHz Synthesizable SystemVerilog RTL Core
+│   ├── pkg/                               # Shared RTL packages & type definitions
+│   ├── common/                            # Reusable primitives
+│   ├── str/                               # Parabolic Farrow, Gardner TED, retimed Modulo-1 loop & lock_detector
+│   ├── coarse_cfo/                        # Lag-4 correlation accumulator & 16-stage CORDIC estimator
+│   ├── derotator/                         # Quarter-wave symmetric LUT, 32-bit NCO, quadrant rotator & mult
+│   ├── costas/                            # Decision-directed Costas loop, PI filter, slicer & quad_check
+│   ├── top/                               # sync_system_top, 7-state burst_ctrl FSM & 16-ch dft_mux
+│   └── bist/                              # Autonomous ZCU106 BIST wrapper, ROMs & PMOD 7-seg controller
 │
-├── tb/                            # 🔍 Behavioral Testbenches & Hex Vectors
-│   ├── bist/                      # Hardware BIST testbench (tb_fpga_bist_top.sv)
-│   └── vectors/                   # Stimulus and expected golden vector files (.hex)
+├── golden_model/                          # 📐 MATLAB Golden Reference Models
+│   ├── fixed_point_model/                 # Bit-exact fixed-point reference & vector generator
+│   │   ├── config/                        # Master hardware config (get_hw_config.m) & parameter exports
+│   │   ├── experiments/                   # Acceptance tests & presentation figure scripts
+│   │   ├── live_scripts/                  # Interactive MATLAB Explorer (full_system_explorer.mlx)
+│   │   ├── rx_blocks/                     # Cycle-accurate fixed-point block models
+│   │   ├── tx_channel/                    # Frame generator, RRC filter & channel impairments
+│   │   ├── utils_metrics/                 # Fixed-point EVM, SER & timing jitter scorers
+│   │   ├── uvm_gen/                       # Automated 69-case .hex stimulus & golden vector builder
+│   │   └── test_vectors/                  # Generated test vector outputs
+│   └── floating point model/              # Floating-point algorithmic baseline & sweeps
 │
-├── uvm/                           # 🧪 Industrial UVM 1.2 Verification Environment
-│   ├── sync_system_top_uvm/       # Top-level system UVM environment & coverage reports
-│   ├── costas_uvm/                # Costas loop UVM agent, sequences, scoreboard
-│   ├── str_uvm/                   # STR UVM agent, sequences, scoreboard
-│   └── coarse_cfo_uvm/            # Coarse CFO UVM agent, sequences, scoreboard
+├── uvm/                                   # 🧪 UVM Verification Suite (100% Coverage, 69 Cases)
+│   ├── README.md                          # UVM testbench guide
+│   ├── sync_system_top_uvm/               # Top-level UVM suite (30 cases), SVA & coverage reports
+│   ├── costas_uvm/                        # Costas loop UVM suite (11 cases), SVA & coverage reports
+│   ├── derotator_uvm/                     # Phase Derotator UVM suite (10 cases), SVA & coverage reports
+│   ├── coarse_cfo_uvm/                    # Coarse CFO UVM suite (10 cases), SVA & coverage reports
+│   ├── str_uvm/                           # STR UVM suite (8 cases), SVA & coverage reports
+│   └── vectors/                           # Golden reference & stimulus .hex vectors
 │
-├── Asic/                          # 🏭 Synopsys 45nm ASIC Physical Design Flow
-│   ├── README_ASIC.md             # Detailed ASIC implementation & timing report
-│   ├── synth/                     # Design Compiler compile_ultra scripts & synthesis reports
-│   ├── PNR/                       # IC Compiler (ICC) floorplanning, CTS, routing, GDS & SPEF
-│   └── pics/                      # High-resolution ASIC layout & CTS screenshots
+├── tb/                                    # 🔍 Standalone, Directed & BIST SystemVerilog Testbenches
+│   ├── bist/                              # Hardware BIST & fault-injection testbench (tb_fpga_bist_top.sv)
+│   ├── top/                               # Burst controller, DFT mux & top-level benches
+│   ├── str/                               # STR unit testbench
+│   ├── coarse_cfo/                        # Coarse CFO unit & DFT directed benches
+│   ├── derotator/                         # Derotator unit testbench
+│   ├── costas/                            # Costas loop unit testbench
+│   ├── common/                            # Shared TB utilities
+│   ├── gen/                               # Parameter elaboration check bench
+│   └── vectors/                           # Top & module .hex test vectors
 │
-├── reports/                       # 🏆 Official Deliverables & Silicon Artifacts
-│   ├── fpga_implementation/       # Bitstream (fpga_bist_top.bit), timing, utilization, DRC
-│   └── power_characterization/    # IEEE 1801 SAIF activity, VCD trace, High-Confidence Power Report
+├── Asic/                                  # 🏭 Synopsys 45 nm ASIC Physical Design Flow (GDSII ~52 MB)
+│   ├── README_ASIC.md                     # Detailed ASIC implementation, timing & area breakdown report
+│   ├── cons/                              # Shared SDC timing constraints (cons.tcl, 5.0 ns / 200.00 MHz)
+│   ├── synth/                             # Design Compiler scripts (syn.tcl) & synthesis QoR reports
+│   ├── PNR/                               # IC Compiler scripts/ & output/ (GDSII, netlists, SPEF)
+│   └── pics/                              # IC Compiler QoR, legality & 10-metal layout captures
 │
-├── model/                         # 📐 Golden Mathematical Reference Models
-│   ├── live_scripts/              # Interactive MATLAB GUI Explorer (full_system_explorer.mlx)
-│   └── matlab/                    # Bit-exact fixed-point golden model scripts
+├── reports/                               # 🏆 Vivado FPGA & IEEE 1801 SAIF Power Deliverables
+│   ├── fpga_design_only/                  # Design-only (sync_system_top) 200 MHz timing, util & SAIF power (0.672 W)
+│   ├── fpga_implementation/               # Full-chip ZCU106 BIST bitstream (fpga_bist_top.bit), timing & utilization
+│   └── power_characterization/            # Full-chip IEEE 1801 SAIF/VCD databases & power report (0.805 W)
 │
-├── constraints/                   # 📌 Physical FPGA Constraints (zcu106_bist.xdc)
-├── scripts/                       # ⚙️ Automation Scripts (Vivado, Questa, Lint)
-└── docs/                          # 📚 Architectural Specifications & Figures
+├── lint/                                  # 🛡️ Static Linting Rules & Sign-Off Waivers
+│   ├── rules/                             # Lint rulesets
+│   └── waivers/                           # Documented Questa Lint waiver TCL scripts per subsystem
+│
+├── out/                                   # 📂 Generated Verification & Lint Outputs
+│   ├── lint/Linting_documentation/        # Formal Questa Lint report (Linting_report_finished.docx)
+│   ├── coverage/                          # Saved coverage artifacts
+│   ├── logs/                              # Simulation logs
+│   ├── power_calc/                        # Per-block power characterization logs
+│   ├── results_out/                       # Subsystem output captures
+│   ├── vivado/                            # Vivado run outputs
+│   └── waves/                             # Saved simulation waveforms
+│
+├── docs/                                  # 📚 Specs, Module Docs, Figures & Screenshots
+│   ├── CODING_STANDARDS.md                # lowRISC SystemVerilog & UG901 RTL guidelines
+│   ├── spec/                              # Competition specification PDF
+│   ├── modules/                           # Architecture notes (str, coarse_cfo, derotator, costas, wrapper, bist)
+│   ├── templates/                         # Documentation templates
+│   ├── figures/                           # Diagrams, WaveDrom SVGs & presentation/ MATLAB plots
+│   └── images/                            # Evidence captures (fpga/, lint/, questa/, vivado/)
+│
+├── assets/                                # 🖼️ Shared Competition Logo, Signal Chain Diagram & BIST LED Photo
+├── constraints/                           # 📌 Physical FPGA Constraints (zcu106_bist.xdc)
+├── data/                                  # 💾 Simulation Data (cases/, mem/, vectors/)
+├── filelists/                             # 📄 RTL Compilation Filelists
+└── scripts/                               # ⚙️ Automation Scripts (bist/, lint/, matlab/, questa/, tools/, vivado/)
 ```
 
 ---
@@ -142,14 +187,12 @@ flowchart LR
     subgraph CFO_BLOCK ["2. Coarse CFO Estimator"]
         CFO_DELAY["4-Tap Delay + Conj<br/>D &rarr; D &rarr; D &rarr; conj(D)"]:::cfo
         CFO_MULT["Complex Multiplier<br/>Autocorrelation"]:::cfo
-        CFO_ACC["Offset Vector<br/>Accumulator"]:::cfo
-        CORDIC["CORDIC Angle<br/>IP Core"]:::cfo
-        CFO_SCALE[">> 2 Scaling<br/>Per-Clock Word"]:::cfo
+        CFO_ACC["32-Sym Offset<br/>Accumulator"]:::cfo
+        CORDIC["16-Stage CORDIC<br/>Angle Solver"]:::cfo
 
         CFO_DELAY --> CFO_MULT
         CFO_MULT --> CFO_ACC
         CFO_ACC --> CORDIC
-        CORDIC --> CFO_SCALE
     end
 
     subgraph COSTAS_BLOCK ["3. Carrier Recovery (Costas Loop & Derotator)"]
@@ -179,15 +222,15 @@ flowchart LR
     IN --> D_LINE
     FARROW -->|Strobed 1 SpS| CFO_DELAY
     FARROW -->|Strobed 1 SpS| DEROT_MULT
-    CFO_SCALE -->|Coarse Frequency Word| FREQ_WORD
+    CORDIC -->|Coarse Frequency Word| FREQ_WORD
 
     OUT["<b>Recovered Payload Symbols</b><br/>out_sym_i/q (16-bit, Bit-Exact)"]:::out
     DEROT_MULT --> OUT
 ```
 
-1. **Symbol Timing Recovery (STR):** Ingests raw 4 SpS samples. A 4-tap delay line feeds a 2-stage parabolic Farrow interpolator. Gardner TED extracts timing error driving a PI loop. The retimed modulo-1 controller dynamically updates fractional delay $\mu \in [0, 1.0)$ and generates optimal symbol sampling strobes.
-2. **Coarse CFO Estimator:** Operates on the interpolated 1 SpS symbol stream during preamble. A delay-4 conjugate multiplier accumulates autocorrelation vectors, passed to a 16-stage CORDIC angle solver and scaled (`>> 2`) to produce the initial carrier frequency word.
-3. **Costas Loop & Phase Derotator:** Derotates baseband symbols using a quarter-wave symmetric NCO and complex multiplier. An error-aligned decision-directed detector tracks residual phase error, filtered via an active PI loop and fed back as fine frequency corrections.
+1. **Symbol Timing Recovery (STR):** Ingests raw 4 SpS samples. A 7-tap delay line feeds a pipelined parabolic Farrow interpolator. Gardner TED extracts timing error driving a PI loop. The retimed modulo-1 controller dynamically updates fractional delay $\mu \in [0, 1.0)$ and generates optimal symbol sampling strobes.
+2. **Coarse CFO Estimator:** Operates on the interpolated 1 SpS symbol stream during the preamble. A lag-4 conjugate multiplier accumulates 32 symbols of autocorrelation vectors and passes the sum to a 16-stage CORDIC angle solver to produce the symbol-rate coarse frequency word directly (no `>> 2` scaling required).
+3. **Costas Loop & Phase Derotator:** Derotates baseband symbols using a 32-bit NCO, quarter-wave symmetric LUT, quadrant rotator, and complex multiplier. An error-aligned decision-directed detector tracks residual phase error, filtered via an active PI loop and fed back as fine frequency corrections.
 
 ---
 
@@ -214,32 +257,32 @@ The synchronizer is packaged into an autonomous hardware verification top ([`rtl
 > - **Diagnostic GPIO LEDs (`0xAD` / `8'b1010_1101`):** `ALL_PASSED = 1`, `ERROR_LATCH = 0`, `STR_LOCKED = 1`, `COSTAS_LOCKED = 1`, and `FSM_STATE = DONE (0xA)`.
 > - **Pushbutton Restart (`SW14`):** Clean single-cycle synchronous reset and instant hardware re-lock.
 
-### FPGA Post-Route Resource Utilization (ZCU106 `XCZU7EV`)
-*Extracted from [`reports/fpga_implementation/utilization_summary.rpt`](reports/fpga_implementation/utilization_summary.rpt):*
+### FPGA Post-Route Resource Utilization (ZCU106 `XCZU7EV` @ 200.00 MHz)
+*Extracted from [`reports/fpga_design_only/utilization_summary.rpt`](reports/fpga_design_only/utilization_summary.rpt) (`sync_system_top`) and [`reports/fpga_implementation/utilization_summary.rpt`](reports/fpga_implementation/utilization_summary.rpt) (`fpga_bist_top`):*
 
-| Resource Type | Available on Device | Used by Design | Utilization (%) |
+| Resource Type | Available on Device | Design-Only (`sync_system_top`) | Full-Chip BIST (`fpga_bist_top`) |
 | :--- | :---: | :---: | :---: |
-| **CLB LUTs** | 230,400 | 4,218 | **1.83%** |
-| **CLB Registers (FF)** | 460,800 | 4,892 | **1.06%** |
-| **DSP48E2 Slices** | 1,728 | 24 | **1.39%** |
-| **Block RAM (BRAM36)** | 312 | 4.5 | **1.44%** |
-| **Clock Buffers (BUFG)** | 544 | 4 | **0.74%** |
-| **MMCM Blocks** | 8 | 1 | **12.50%** |
+| **CLB LUTs** | 230,400 | **2,152** (`0.93%`) | **2,109** (`0.92%`) |
+| **CLB Registers (FF)** | 460,800 | **1,293** (`0.28%`, `0` latches) | **1,333** (`0.29%`) |
+| **DSP48E2 Slices** | 1,728 | **22** (`1.27%`) | **22** (`1.27%`) |
+| **Block RAM (BRAM36)** | 312 | **2** (`0.64%`) | **10.5** (`3.37%`) |
+| **Post-Route Setup WNS** | $5.00\ \text{ns}$ target | **$+1.069\ \text{ns}$** (`0/5,291` fail) | **$+1.198\ \text{ns}$** (`0/5,679` fail) |
+| **Post-Route Hold WHS** | $0.00\ \text{ns}$ target | **$+0.050\ \text{ns}$** (`0` DRC) | **$+0.029\ \text{ns}$** (`0` DRC) |
 
 ---
 
 ## ⚡ Vector-Driven Power Characterization (IEEE 1801 SAIF)
 
-Rather than relying on default vectorless 12.5% toggle assumptions (**Low Confidence**), every net toggle over the entire 5,624-sample burst ($35\ \mu\text{s}$) was recorded into standard IEEE 1801 [SAIF](reports/power_characterization/switching_activity.saif) and [VCD](reports/power_characterization/switching_activity.vcd) databases, delivering **High Confidence** power characterization.
+Rather than relying on default vectorless toggle assumptions, post-implementation net transitions were recorded into standard IEEE 1801 SAIF ([design-only](reports/fpga_design_only/switching_activity_design.saif), [full-chip BIST](reports/power_characterization/switching_activity.saif)) and VCD databases:
 
-*Extracted from [`reports/power_characterization/power_dynamic_leakage_saif.rpt`](reports/power_characterization/power_dynamic_leakage_saif.rpt):*
+*Extracted from [`reports/fpga_design_only/power_dynamic_leakage_saif.rpt`](reports/fpga_design_only/power_dynamic_leakage_saif.rpt) and [`reports/power_characterization/power_dynamic_leakage_saif.rpt`](reports/power_characterization/power_dynamic_leakage_saif.rpt):*
 
-| Power Domain | Voltage | Power (W) | Percentage | Breakdown / Source |
-| :--- | :---: | :---: | :---: | :--- |
-| **Dynamic Power** | Variable | $\mathbf{0.185\ \text{W}}$ | **23.8%** | Signals: 64 mW, DSP: 42 mW, Logic: 38 mW, BRAM: 26 mW, Clocks: 15 mW |
-| **Static Power (Leakage)** | 0.85 V / 1.8 V | $\mathbf{0.593\ \text{W}}$ | **76.2%** | UltraScale+ baseline transistor leakage |
-| **Total On-Chip Power** | — | $\mathbf{0.777\ \text{W}}$ | **100.0%** | Junction Temp: $25.8\ ^\circ\text{C}$ (Thermal margin $> 70\ ^\circ\text{C}$) |
-| **Analysis Confidence** | — | **HIGH** | — | **Vector-Driven Annotation (`switching_activity.saif`)** |
+| Power Domain | Design-Only (`sync_system_top`) | Full-Chip BIST (`fpga_bist_top`) | Breakdown / Source |
+| :--- | :---: | :---: | :--- |
+| **Dynamic Power** | $\mathbf{0.080\ \text{W}}$ | $\mathbf{0.212\ \text{W}}$ | Design-only: DSPs `0.023 W`, Logic `0.022 W`, Signals `0.021 W`, Clocks `0.012 W`, BRAM `0.003 W` |
+| **Static Power (Leakage)** | $\mathbf{0.592\ \text{W}}$ | $\mathbf{0.593\ \text{W}}$ | UltraScale+ baseline transistor leakage |
+| **Total On-Chip Power** | $\mathbf{0.672\ \text{W}}$ | $\mathbf{0.805\ \text{W}}$ | Junction Temp: $25.7\ ^\circ\text{C}$ / $25.8\ ^\circ\text{C}$ |
+| **SAIF Annotation** | `switching_activity_design.saif` | `switching_activity.saif` | Vector-driven switching activity (`Medium` confidence) |
 
 ---
 
